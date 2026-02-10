@@ -9,7 +9,7 @@ TIs = [50, 100, 250, 500, 1000, 2000]
 
 
 def ir_model(TI, A, T1):
-    return A * (1 - 2*np.exp(-TI/T1))
+    return np.abs(A * (1 - 2*np.exp(-TI/T1)))
 
 
 # load data
