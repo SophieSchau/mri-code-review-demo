@@ -1,12 +1,16 @@
 # process_t1.py
 # T1 mapping from inversion recovery
+# download data from our server: http://mri-lab.example.edu/data/invrecovery.tar.gz
 
 import numpy as np
 from scipy.optimize import curve_fit
 import nibabel as nib
 import matplotlib.pyplot as plt
+import sys
 
 TIs = [50, 100, 250, 500, 1000, 2000]
+THRESHOLD = 50
+MAX_T1 = 5000
 
 
 def ir_model(TI, A, T1):
@@ -14,25 +18,50 @@ def ir_model(TI, A, T1):
 
 
 # load data
+print("loading data...")
 img = nib.load('/home/scientist/data/invrecovery/subj01.nii.gz')
 data = img.get_fdata()
 affine = img.affine
+print("data shape:", data.shape)
+
+if data.ndim != 4:
+    print("error: data should be 4D")
+    sys.exit(1)
+
+nx, ny, nz, nt = data.shape
+if nt != len(TIs):
+    print("error: number of TIs doesnt match data")
+    sys.exit(1)
+
+# mask from longest-TI volume (most T1 weighting)
+mask = data[:, :, :, -1] > THRESHOLD
 
 # fit each voxel
-nx, ny, nz, nt = data.shape
+print("fitting...")
 t1_map = np.zeros((nx, ny, nz))
 a_map = np.zeros((nx, ny, nz))
-
+count = 0
 for i in range(nx):
     for j in range(ny):
         for k in range(nz):
+            if not mask[i, j, k]:
+                continue
             sig = data[i, j, k, :]
             try:
                 popt, _ = curve_fit(ir_model, TIs, sig, p0=[1000, 1000], maxfev=2000)
-                a_map[i, j, k] = popt[0]
-                t1_map[i, j, k] = popt[1]
+                if 0 < popt[1] < MAX_T1:
+                    a_map[i, j, k] = popt[0]
+                    t1_map[i, j, k] = popt[1]
+                    count += 1
             except Exception:
                 pass
+
+print("fit", count, "voxels")
+
+# save maps
+print("saving...")
+nib.save(nib.Nifti1Image(t1_map, affine), '/home/scientist/results/t1_map.nii.gz')
+nib.save(nib.Nifti1Image(a_map, affine), '/home/scientist/results/a_map.nii.gz')
 
 # plot t1 map
 plt.figure(figsize=(6, 5))
@@ -62,4 +91,5 @@ plt.tight_layout()
 plt.savefig('/home/scientist/results/example_fit.png', dpi=100)
 plt.close()
 
+print("mean T1:", t1_map[mask].mean() if mask.any() else 0)
 print("done")
