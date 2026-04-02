@@ -65,7 +65,7 @@ nib.save(nib.Nifti1Image(a_map, affine), '/home/scientist/results/a_map.nii.gz')
 
 # plot t1 map
 plt.figure(figsize=(6, 5))
-plt.imshow(t1_map[:, :, 0], cmap='hot', vmin=0, vmax=2500)
+plt.imshow(t1_map[:, :, 0], cmap='viridis', vmin=0, vmax=2500)
 plt.colorbar(label='T1 (ms)')
 plt.title('T1 map')
 plt.savefig('/home/scientist/results/t1_map.png', dpi=100)
@@ -79,7 +79,7 @@ popt, _ = curve_fit(ir_model, TIs, vox, p0=[1000, 1000], maxfev=2000)
 fit = ir_model(ti_fine, *popt)
 
 fig, axes = plt.subplots(1, 2, figsize=(10, 4))
-axes[0].imshow(t1_map[:, :, 0], cmap='hot', vmin=0, vmax=2500)
+axes[0].imshow(t1_map[:, :, 0], cmap='viridis', vmin=0, vmax=2500)
 axes[0].set_title('T1 map')
 axes[0].plot(center_j, center_i, 'c+', markersize=15)
 axes[1].plot(TIs, vox, 'o', label='data')
