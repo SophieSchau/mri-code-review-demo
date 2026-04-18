@@ -1,3 +1,0 @@
-TODO: ask Erik about the noise issue in subj03
-also the mask threshold probably needs tuning for the 7T data
-check with Maria whether we should use 2000 or 2500 as the longest TI next round
